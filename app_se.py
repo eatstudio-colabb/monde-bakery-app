@@ -217,7 +217,7 @@ revenue_sek = units * selling_price_sek
 profit_sek = revenue_sek - cost_sek
 
 # --- HUVUDDISPLAY ---
-st.title("Chef Martino degkalkylator")
+st.title("Chef Martino Bakkalkylator")
 st.header(selected_name)
 
 col_left, col_right = st.columns([3, 2])
