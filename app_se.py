@@ -39,7 +39,6 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
-st.title("Brödometer")
 
 # --- RECEPTDATABAS ---
 recipes = {
@@ -218,7 +217,7 @@ revenue_sek = units * selling_price_sek
 profit_sek = revenue_sek - cost_sek
 
 # --- HUVUDDISPLAY ---
-st.title("Brödometer")
+st.title("Chef Martino degkalkylator")
 st.header(selected_name)
 
 col_left, col_right = st.columns([3, 2])
