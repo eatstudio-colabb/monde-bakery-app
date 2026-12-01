@@ -300,18 +300,20 @@ with col_left:
             st.caption("Vikten inkluderar fyllning, men inte äggstrykning och pärlsocker. Ingen hydrering anges för mjölk- och smördegen.")
         if selected_name == "Monde Multi Grain":
             st.caption("Vatten som fröna tar upp vid blötläggning ingår inte. Verklig degvikt efter blötläggning kan därför bli högre.")
-        st.caption("Procentkolumnen visar andel av batchvikten, inte bagarprocent. Topping och extra olja ingår inte.")
+        st.caption("Bagarprocent i högra kolumnen: allt mjöl, även mjölet i fördegen, är tillsammans 100 %. Varje rad visar den mängd du väger upp. Topping och extra olja ingår inte.")
         st.markdown("---")
         
-        for ing, ratio in recipe["ingredients"].items():
-            ing_weight = weights[ing]
+        for ing, ing_weight in weights.items():
             unit = "kg" if ing_weight >= 1 else "g"
             val = ing_weight if unit == "kg" else ing_weight * 1000
             
             r1, r2, r3 = st.columns([3, 2, 1])
             r1.write(ing)
             r2.write(f"**{val:.2f} {unit}**")
-            r3.write(f"{ratio*100:.1f}%")
+            baker_percent = 100 * ing_weight / total_flour_kg
+            decimals = 2 if 0 < baker_percent < 0.1 else 1
+            percent_text = f"{baker_percent:.{decimals}f}".replace(".", ",")
+            r3.write(f"{percent_text} %")
         
         st.markdown("---")
         st.metric("Total Batchvikt", f"{sum(weights.values()):.3f} kg")
