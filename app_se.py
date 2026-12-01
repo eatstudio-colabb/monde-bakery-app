@@ -28,7 +28,7 @@ st.markdown("""
 
     .martino-header img {
         flex: 0 0 auto;
-       width: clamp(3.5rem, 18cqi, 7.5rem);
+      width: clamp(4rem, 21cqi, 8.5rem);
         height: auto;
     }
     
