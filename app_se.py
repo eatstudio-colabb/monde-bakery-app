@@ -1,125 +1,195 @@
-193
-194
-195
-196
-197
-198
-199
-200
-201
-202
-203
-204
-205
-206
-207
-208
-209
-210
-211
-212
-213
-214
-215
-216
-217
-218
-219
-220
-221
-222
-223
-224
-225
-226
-227
-228
-229
-230
-231
-232
-233
-234
-235
-236
-237
-238
-239
-240
-241
-242
-243
-244
-245
-246
-247
-248
-249
-250
-251
-252
-253
-254
-255
-256
-257
-258
-259
-260
-261
-262
-263
-264
-265
-266
-267
-268
-269
-270
-271
-272
-273
-274
-275
-276
-277
-278
-279
-280
-281
-282
-283
-284
-285
-286
-287
-288
-289
-290
-291
-292
-293
-294
-295
-296
-297
-298
-299
-300
-301
-302
-303
-304
-305
-306
-307
-308
-309
-310
-311
-312
-313
-314
+import streamlit as st
+
+st.set_page_config(page_title="Brödometer", layout="wide")
+
+# --- ANPASSAD CSS ---
+st.markdown("""
+    <style>
+    /* Huvudrubrik */
+    h1 { 
+        font-weight: 400 !important; 
+        color: #FF4B4B !important;
+        letter-spacing: -0.5px; 
+    }
+    
+    /* Recepttext (tunnare stil) */
+    .stMarkdown p, .stMarkdown li, [data-testid="stExpanderDetails"] p {
+        font-weight: 300 !important;
+    }
+    
+    /* Sidomeny styling */
+    div[data-testid="stSidebar"] div[data-testid="stExpander"] {
+        border: 2px solid #0066CC;
+        border-radius: 10px;
+        background-color: #0066CC;
+    }
+    
+    div[data-testid="stSidebar"] .st-emotion-cache-p4mowd {
+        color: white !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+    }
+    
+    div[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {
+        background-color: white;
+        color: black;
+        border-radius: 0 0 8px 8px;
+        padding: 15px;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+
+# --- RECEPTDATABAS ---
+recipes = {
+    "Svenska Kanelbullar": {
+        "ingredients": {
+            "Deg: Vetemjöl": 0.3350, "Deg: Mjölk": 0.2577, "Deg: Surdeg": 0.1289,
+            "Deg: Kallt smör (sist)": 0.0805, "Deg: Socker": 0.0548, "Deg: Kardemumma": 0.0064,
+            "Deg: Salt": 0.0045, "Fyllning: Smör": 0.0967, "Fyllning: Socker": 0.0290, "Fyllning: Kanel": 0.0064
+        },
+        "hydration": 50, "default_weight": 129, "bake_temp": "175–200°C", "bake_time": "15–20 min", "finish": "Äggstrykning & Pärlsocker",
+        "instructions": """
+        1. **Förberedelse & Autolys:** Blanda kall mjölk, nystött kardemumma, socker and vetemjöl. Kör maskinen på låg hastighet i ca 3 minuter. Låt vila i 30–60 minuter.
+        2. **Blandning:** Tillsätt aktiv surdeg. Knåda i 8–10 minuter tills degen släpper från kanterna.
+        3. **Fettemulsion:** Tillsätt salt och mata in **kallt tärnat smör** lite i taget under knådning (ca 5–8 min). Kör till godkänt fönstertest.
+        4. **Bulk:** Vila 3–4 timmar. Gör en "stretch and fold" efter 60 minuter.
+        5. **Formning:** Kavla, bred på fyllning, gör knutar. Kalljäs i kyl 12–14h.
+        6. **Bakning:** Pensla med ägg och pärlsocker. Baka till innertemp 92–94°C.
+        """,
+        "pro_tips": "Att tillsätta smöret kallt och sist ger en betydligt luftigare bulle."
+    },
+    "Focaccia med Surdeg": {
+        "ingredients": {
+            "Vetemjöl Special": 0.4655, "Vatten": 0.3292, "Surdegsgrund": 0.1587, 
+            "Salt": 0.0132, "Olivolja": 0.0333, "Torrjäst": 0.0001
+        },
+        "hydration": 75, "default_weight": 800, "bake_temp": "245°C", "bake_time": "25-30 min", "finish": "Olivolja & Rosmarin",
+        "instructions": """
+        1. **Mix:** Blanda mjöl, vatten, surdeg and jäst. Vila 20 min.
+        2. **Knådning:** Tillsätt salt och hälften av oljan. Knåda till elastisk deg.
+        3. **Bulk:** Utför 4 set "Coil Folds" var 30:e minut.
+        4. **Plåt:** Olja en plåt rikligt, lägg i degen och sträck försiktigt.
+        5. **Kalljäsning:** 12–18 timmar i kyl.
+        6. **Dimpling:** Ta ut degen 2 timmar före bakning. Ringla över generöst med högkvalitativ olivolja och tryck djupa hål med fingertopparna ända ner till plåten så att oljan fyller groparna.
+        7. **Bakning:** Toppa med rosmarin och flingsalt. Baka till gyllene.
+        """,
+        "pro_tips": "Tryck hålen ordentligt så att oljan kapslas in, det ger de karaktäristiska saftiga groparna."
+    },
+    "Surdegsbröd med Valnötter": {
+        "ingredients": {
+            "Vetemjöl Special": 0.3971, "Rågmjöl": 0.0394, "Surdegsgrund": 0.1765, 
+            "Vatten": 0.3088, "Salt": 0.0132, "Valnötter": 0.0650, "Torrjäst": 0.0001
+        },
+        "hydration": 70, "default_weight": 800, "bake_temp": "245°C", "bake_time": "30-35 min", "finish": "15s Ånga",
+        "instructions": """
+        1. **Rostning:** Rosta valnötter i 180°C i 8 min. Låt svalna.
+        2. **Autolys:** Mjöl och vatten i 60 min.
+        3. **Mix:** Tillsätt surdeg, jäst och salt. Knåda 8–10 min.
+        4. **Vikning:** Vid första "Stretch & Fold", vik in valnötterna.
+        5. **Formning:** Totalt 3 vikningar. Forma spänstigt och lägg i jäskorg.
+        6. **Kalljäsning:** 12–14 timmar i kyl.
+        7. **Bakning:** Snitta och baka med mycket ånga de första 10 minuterna.
+        """,
+        "pro_tips": "Rostade valnötter ger hela inkråmet en nötig doft."
+    },
+    "Monde Multi Grain": {
+        "ingredients": {
+            "Vetemjöl Special": 0.2947, "Fullkornsvete": 0.0810, "Rågmjöl": 0.0357,
+            "Vatten": 0.3051, "Surdegsgrund": 0.1620, "Salt": 0.0162, "Fröblandning": 0.1052
+        },
+        "hydration": 72, "default_weight": 1000, "bake_temp": "245°C", "bake_time": "45 min", "finish": "Ånga",
+        "instructions": """
+        1. **Skållning:** Blötlägg frön i kokande vatten i 1h. Sila noga.
+        2. **Deg:** Blanda mjöl/vatten. Autolys 45 min.
+        3. **Mix:** Tillsätt surdeg och salt. Knåda 10 min. Vik in fröna på låg fart.
+        4. **Bulk:** 4 timmar med vikningar var 45:e min.
+        5. **Kalljäsning:** Forma och kyl i 12–16 timmar.
+        6. **Bakning:** Baka direkt från kyl med mycket ånga. Innertemp 98°C.
+        """,
+        "pro_tips": "Skållningen ser till att fröna inte stjäl fukt från degen."
+    },
+    "Artisan Fullkornsvete": {
+        "ingredients": {
+            "Fullkornsvete": 0.3500, "Vetemjöl Special": 0.1000, "Vatten": 0.3500, 
+            "Surdegsgrund": 0.1800, "Salt": 0.0120, "Honung/Malt": 0.0080
+        },
+        "hydration": 80, "default_weight": 850, "bake_temp": "240°C", "bake_time": "40 min", "finish": "Mjölad yta",
+        "instructions": """
+        1. **Autolys:** Mjöl, vatten och honung i 2–3 timmar (viktigt för kliet).
+        2. **Blandning:** Tillsätt surdeg och salt. Knåda 12 min.
+        3. **Struktur:** Vik var 30:e minut (totalt 4 gånger).
+        4. **Formning:** Forma batard med hög spänning.
+        5. **Kalljäsning:** 15 timmar i kyl.
+        6. **Bakning:** Snitta djupt. Baka tills skorpan är djupt mörkbrun.
+        """,
+        "pro_tips": "Honung hjälper jästen och ger fullkornet en fin färg."
+    },
+    "Artisan French Levain": {
+        "ingredients": {
+            "Vetemjöl Special": 0.4500, "Vatten": 0.3150, "Surdegsgrund": 0.1350, 
+            "Salt": 0.0090, "Torrjäst": 0.0001
+        },
+        "hydration": 70, "default_weight": 850, "bake_temp": "250°C", "bake_time": "35-40 min", "finish": "Ånga",
+        "instructions": """
+        1. **Autolys:** Mjöl, vatten och surdeg i 60 min.
+        2. **Mix:** Knåda in salt och jäst till silkeslen deg.
+        3. **Bulk:** 3 timmar med 3 set vikningar.
+        4. **Bench rest:** Forma bollar, vila på bänk 20 min.
+        5. **Shape:** Forma till batarder. Kalljäs 12 timmar.
+        6. **Baka:** Snitta 45°. Baka med kraftig ånga.
+        """,
+        "pro_tips": "Bench rest gör formningen mycket enklare."
+    },
+    "Surdegs-Ciabatta": {
+        "ingredients": {
+            "Vetemjöl Special": 0.5389, "Surdegsgrund": 0.1796, "Vatten": 0.2695, "Salt": 0.0120, "Torrjäst": 0.0001
+        },
+        "hydration": 82, "default_weight": 300, "bake_temp": "245°C", "bake_time": "25 min", "finish": "Mjölad yta",
+        "instructions": """
+        1. **Knådning:** Knåda länge (15 min) tills degen släpper från bunken trots hög vätska.
+        2. **Struktur:** Vik degen (Coil Fold) var 30:e min 4 gånger i en oljad låda.
+        3. **Alternativ Jäsning:** Det går också utmärkt att kalljäsa degen 12–14 timmar i bulk och därefter placera ut degen på ett mjölat bord för hantering.
+        4. **Dela:** Stjälp upp på mjölat bord. Skär försiktigt ut rektanglar.
+        5. **Jäs:** Vila 45 min under duk.
+        6. **Baka:** Skjut in i het ugn. Ingen snittning.
+        """,
+        "pro_tips": "Tryck aldrig ut luften ur en ciabatta-deg."
+    },
+    "Baguette med Poolish": {
+        "ingredients": {
+            "Vetemjöl": 0.4834, "Vatten": 0.2417, "Poolish": 0.2660, "Salt": 0.0088, "Torrjäst": 0.0001
+        },
+        "hydration": 68, "default_weight": 350, "bake_temp": "245°C", "bake_time": "22 min", "finish": "Kraftig Ånga",
+        "instructions": """
+        1. **Poolish:** Blanda hälften av mjöl/vatten/jäst 12 timmar innan.
+        2. **Mix:** Knåda ihop allt i 10 min. Vila 90 min.
+        3. **Shape:** Dela 350g bitar. Rulla cylindrar. Vila 15 min. Rulla ut till baguetter.
+        4. **Couché:** Jäs i linneduk 60–90 min.
+        5. **Baka:** Snitta 5 omlott-snitt. Baka med max ånga.
+        """,
+        "pro_tips": "Snitten ska ligga nästan parallellt med baguetten."
+    }
+}
+
+# --- KONTROLLERADE RECEPTBERÄKNINGAR ---
+# Fördegarna i dessa recept antas innehålla lika vikt mjöl och vatten.
+# Salt är bagarprocent av ALLT mjöl, inte procent av degvikten.
+FLOUR_KEYS = {"Vetemjöl", "Vetemjöl Special", "Rågmjöl", "Fullkornsvete", "Deg: Vetemjöl"}
+PREFERMENT_KEYS = {"Surdeg", "Surdegsgrund", "Poolish", "Deg: Surdeg"}
+BREAD_NAMES = set(recipes) - {"Svenska Kanelbullar"}
+
+
+def flour_and_water(ingredients):
+    preferment = sum(v for k, v in ingredients.items() if k in PREFERMENT_KEYS)
+    flour = sum(v for k, v in ingredients.items() if k in FLOUR_KEYS) + preferment / 2
+    water = ingredients.get("Vatten", 0) + preferment / 2
+    return flour, water
+
+
+def prepare_recipe(name, source):
+    result = dict(source)
+    ingredients = dict(source["ingredients"])
     flour, water = flour_and_water(ingredients)
     if name in BREAD_NAMES:
         ingredients["Salt"] = flour * 0.02
