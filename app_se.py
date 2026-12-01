@@ -82,17 +82,18 @@ recipes = {
     "Focaccia med Surdeg": {
         "ingredients": {
             "Vetemjöl Special": 0.4655, "Vatten": 0.3292, "Surdegsgrund": 0.1587, 
-            "Salt": 0.0132, "Olivolja": 0.0333, "Torrjäst": 0.0001
+            "Salt": 0.0132, "Torrjäst": 0.0001
         },
-        "hydration": 75, "default_weight": 800, "bake_temp": "245°C", "bake_time": "25-30 min", "finish": "Olivolja & Rosmarin",
+        "hydration": 75, "default_weight": 800, "bake_temp": "245°C", "bake_time": "25-30 min", "finish": "Olivolja, flingsalt och färsk rosmarin före gräddning",
         "instructions": """
-        1. **Mix:** Blanda mjöl, vatten, surdeg and jäst. Vila 20 min.
-        2. **Knådning:** Tillsätt salt och hälften av oljan. Knåda till elastisk deg.
+        1. **Mix:** Blanda mjöl, vatten, surdeg och jäst. Låt vila i 20 minuter.
+        2. **Knådning:** Tillsätt saltet och knåda tills degen är elastisk.
         3. **Bulk:** Utför 4 set "Coil Folds" var 30:e minut.
-        4. **Plåt:** Olja en plåt rikligt, lägg i degen och sträck försiktigt.
+        4. **Plåt:** Lägg degen på plåten och sträck försiktigt ut den.
         5. **Kalljäsning:** 12–18 timmar i kyl.
-        6. **Dimpling:** Ta ut degen 2 timmar före bakning. Ringla över generöst med högkvalitativ olivolja och tryck djupa hål med fingertopparna ända ner till plåten så att oljan fyller groparna.
-        7. **Bakning:** Toppa med rosmarin och flingsalt. Baka till gyllene.
+        6. **Slutjäsning:** Ta ut plåten cirka 2 timmar före gräddning och låt degen jäsa klart på plåten.
+        7. **Topping:** Ringla olivolja över den färdigjästa degen. Tryck sedan ner fingertopparna så att oljan samlas i groparna. Strö över flingsalt och färsk rosmarin.
+        8. **Gräddning:** Grädda i 245 °C i 25–30 minuter, tills focaccian är gyllene.
         """,
         "pro_tips": "Tryck hålen ordentligt så att oljan kapslas in, det ger de karaktäristiska saftiga groparna."
     },
