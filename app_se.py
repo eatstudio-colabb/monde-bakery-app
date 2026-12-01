@@ -1,11 +1,14 @@
 import streamlit as st
 
-st.set_page_config(page_title="Brödometer", layout="wide")
+st.set_page_config(
+    page_title="Baking Calculator" if st.session_state.get("language", "English") == "English" else "Bakkalkylator",
+    layout="wide",
+)
 
 # --- ANPASSAD CSS ---
 st.markdown("""
     <style>
-    @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap&text=Bakkalkylator");
+    @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap");
 
     .martino-header {
         display: flex;
@@ -230,113 +233,311 @@ def batch_weights(recipe, total_kg):
     return {k: total_kg * v for k, v in recipe["ingredients"].items()}
 
 
-# --- SIDOMENY ---
-st.sidebar.header("Produktionskalkylator")
-selected_name = st.sidebar.selectbox("Välj Recept", list(recipes.keys()))
-recipe = prepare_recipe(selected_name, recipes[selected_name])
+# The recipe keys and ingredient weights are shared by both languages.
+ENGLISH_RECIPES = {
+    "Svenska Kanelbullar": {
+        "name": "Swedish Cinnamon Buns",
+        "instructions": """
+        1. **Mix and rest.** Combine the cold milk, freshly ground cardamom, sugar and flour. Mix on low speed for about 3 minutes, then rest for 30–60 minutes.
+        2. **Knead.** Add the active sourdough starter. Knead for 8–10 minutes, until the dough pulls away from the sides of the bowl.
+        3. **Add the butter.** Add the salt, then work in the cold, diced butter a little at a time over 5–8 minutes. Knead until the dough passes the windowpane test.
+        4. **Bulk fermentation.** Leave the dough to rise for 3–4 hours. Give it one set of stretch-and-folds after 60 minutes.
+        5. **Shape.** Roll out the dough, spread with the filling and shape into knots. Refrigerate for 12–14 hours.
+        6. **Bake.** Brush with beaten egg and sprinkle with pearl sugar. Bake until the centre reaches 92–94 °C.
+        """,
+        "pro_tips": "Add the butter cold, after the dough has developed strength. This gives the buns a lighter crumb.",
+        "finish": "Egg wash and pearl sugar",
+    },
+    "Focaccia med Surdeg": {
+        "name": "Sourdough Focaccia",
+        "instructions": """
+        1. **Mix.** Combine the flour, water, sourdough starter and yeast. Let the dough rest for 20 minutes.
+        2. **Knead.** Add the salt and knead until the dough is elastic.
+        3. **Fold.** Give the dough four sets of coil folds, 30 minutes apart.
+        4. **Transfer to the tray.** Place the dough on the baking tray and gently stretch it out.
+        5. **Cold proof.** Refrigerate on the tray for 12–18 hours.
+        6. **Final proof.** Take the tray out of the fridge about 2 hours before baking. Let the dough finish rising on the tray.
+        7. **Top.** Once the dough has fully risen, drizzle it with olive oil. Press your fingertips into the dough so the oil pools in the dimples. Sprinkle with flaky sea salt and fresh rosemary.
+        8. **Bake.** Bake at 245 °C for 25–30 minutes, until golden.
+        """,
+        "pro_tips": "Press deep dimples into the fully risen dough so each one catches a little olive oil.",
+        "finish": "Olive oil, flaky sea salt and fresh rosemary before baking",
+    },
+    "Surdegsbröd med Valnötter": {
+        "name": "Walnut Sourdough",
+        "instructions": """
+        1. **Toast the walnuts.** Toast at 180 °C for 8 minutes and leave to cool.
+        2. **Autolyse.** Mix the flour and water and rest for 60 minutes.
+        3. **Mix.** Add the starter, yeast and salt. Knead for 8–10 minutes.
+        4. **Add the nuts.** Work the walnuts into the dough during the first stretch-and-fold.
+        5. **Shape.** Complete three sets of folds in total. Shape the dough with good surface tension and place it in a proofing basket.
+        6. **Cold proof.** Refrigerate for 12–14 hours.
+        7. **Bake.** Score the loaf and bake with plenty of steam for the first 10 minutes.
+        """,
+        "pro_tips": "Toasting the walnuts brings out their aroma throughout the crumb.",
+        "finish": "15 seconds of steam",
+    },
+    "Monde Multi Grain": {
+        "name": "Monde Multigrain",
+        "instructions": """
+        1. **Soak the seeds.** Pour boiling water over the seeds, soak for 1 hour, then drain thoroughly.
+        2. **Autolyse.** Mix the flour and water and rest for 45 minutes.
+        3. **Mix.** Add the starter and salt and knead for 10 minutes. Work in the seeds on low speed.
+        4. **Bulk fermentation.** Let the dough rise for 4 hours, folding every 45 minutes.
+        5. **Cold proof.** Shape and refrigerate for 12–16 hours.
+        6. **Bake.** Bake straight from the fridge with plenty of steam, until the centre reaches 98 °C.
+        """,
+        "pro_tips": "Soaking the seeds keeps them from drawing moisture out of the dough.",
+        "finish": "Steam",
+    },
+    "Artisan Fullkornsvete": {
+        "name": "Artisan Whole Wheat Bread",
+        "instructions": """
+        1. **Rest the dough.** Mix the flour, water and honey. Leave for 2–3 hours to give the bran time to soften.
+        2. **Knead.** Add the starter and salt and knead for 12 minutes.
+        3. **Fold.** Give the dough four sets of folds, 30 minutes apart.
+        4. **Shape.** Shape into an oval loaf, keeping the surface taut.
+        5. **Cold proof.** Refrigerate for 15 hours.
+        6. **Bake.** Score deeply and bake until the crust is a deep, dark brown.
+        """,
+        "pro_tips": "Honey helps feed the yeast and gives the whole wheat crust a rich colour.",
+        "finish": "A dusting of flour",
+    },
+    "Artisan French Levain": {
+        "name": "Artisan French Levain",
+        "instructions": """
+        1. **Rest the dough.** Mix the flour, water and starter and leave for 60 minutes.
+        2. **Knead.** Add the salt and yeast and knead until the dough feels silky.
+        3. **Bulk fermentation.** Leave to rise for 3 hours, with three sets of folds.
+        4. **Bench rest.** Preshape into rounds and rest on the work surface for 20 minutes.
+        5. **Shape.** Shape into oval loaves and refrigerate for 12 hours.
+        6. **Bake.** Score at a 45° angle and bake with plenty of steam.
+        """,
+        "pro_tips": "The bench rest lets the dough relax so it is easier to shape.",
+        "finish": "Steam",
+    },
+    "Surdegs-Ciabatta": {
+        "name": "Sourdough Ciabatta",
+        "instructions": """
+        1. **Knead.** Knead for about 15 minutes, until the wet dough starts to pull away from the bowl.
+        2. **Fold.** Transfer to an oiled container and give the dough four sets of coil folds, 30 minutes apart.
+        3. **Overnight option.** You can also refrigerate the dough in bulk for 12–14 hours before turning it out onto a floured surface.
+        4. **Divide.** Turn out onto a floured work surface and gently cut into rectangles.
+        5. **Proof.** Cover with a cloth and leave for 45 minutes.
+        6. **Bake.** Slide the ciabatta into a hot oven without scoring.
+        """,
+        "pro_tips": "Handle ciabatta gently to preserve the air bubbles in the dough.",
+        "finish": "A dusting of flour",
+    },
+    "Baguette med Poolish": {
+        "name": "Poolish Baguettes",
+        "instructions": """
+        1. **Prepare the poolish.** Make the poolish 12 hours ahead with equal weights of flour and water and a little yeast.
+        2. **Mix.** Knead the poolish with the remaining dough ingredients for 10 minutes. Leave to rise for 90 minutes.
+        3. **Shape.** Divide into 350 g pieces for the standard baguettes. Preshape into short cylinders, rest for 15 minutes, then roll into baguettes.
+        4. **Proof.** Leave the baguettes to rise in a floured linen couche for 60–90 minutes.
+        5. **Bake.** Make five overlapping cuts along each baguette and bake with plenty of steam.
+        """,
+        "pro_tips": "Keep the cuts almost parallel to the length of the baguette.",
+        "finish": "Plenty of steam",
+    },
+}
 
-units = st.sidebar.number_input("Antal Enheter", min_value=1, value=24)
-target_weight = st.sidebar.number_input("Vikt per styck före gräddning (g)", min_value=1, value=recipe["default_weight"], key=f"weight_{selected_name}")
+ENGLISH_INGREDIENTS = {
+    "Deg: Vetemjöl": "Dough · Wheat flour",
+    "Deg: Mjölk": "Dough · Milk",
+    "Deg: Surdeg": "Dough · Sourdough starter",
+    "Deg: Kallt smör (sist)": "Dough · Cold butter (add last)",
+    "Deg: Socker": "Dough · Sugar",
+    "Deg: Kardemumma": "Dough · Cardamom",
+    "Deg: Salt": "Dough · Salt",
+    "Fyllning: Smör": "Filling · Butter",
+    "Fyllning: Socker": "Filling · Sugar",
+    "Fyllning: Kanel": "Filling · Cinnamon",
+    "Vetemjöl Special": "Strong bread flour",
+    "Vetemjöl": "Wheat flour",
+    "Rågmjöl": "Rye flour",
+    "Fullkornsvete": "Whole wheat flour",
+    "Vatten": "Water",
+    "Surdegsgrund": "Sourdough starter",
+    "Salt": "Salt",
+    "Torrjäst": "Dry yeast",
+    "Valnötter": "Walnuts",
+    "Fröblandning": "Mixed seeds",
+    "Honung/Malt": "Honey or malt",
+    "Poolish": "Poolish",
+}
+
+STARTER_GUIDE_EN = """
+### 1. Feeding your starter
+For a routine feed, use equal weights of starter, flour and water.
+* 50 g sourdough starter
+* 50 g wheat flour, preferably organic or stoneground
+* 50 g lukewarm water (about 25–28 °C)
+
+### 2. How to tell when it is ready
+Look for a starter that has at least doubled in volume, with bubbles across the surface and a mild, tangy, slightly fruity aroma. A spoonful of an airy starter may float in a glass of water.
+
+### 3. Storing your starter
+* **At room temperature.** Feed every 24 hours if you bake daily.
+* **In the fridge.** Feed, then leave at room temperature for 1–2 hours until it starts bubbling. Refrigerate and feed again in about a week.
+
+### 4. Getting ready to bake
+Take the starter out of the fridge 12 hours before you need it. Feed enough for the recipe plus a little to keep. It is often at its best 4–8 hours after feeding.
+"""
+
+STARTER_GUIDE_SV = """
+### 1. Matning (Uppfriskning)
+Använd förhållandet **1:1:1** för dagligt bruk:
+* 50g Surdegsgrund
+* 50g Vetemjöl (gärna ekologiskt/stenmalt)
+* 50g Ljummet vatten (ca 25-28°C)
+
+### 2. Tecken på beredskap
+* **Volym:** Den ska minst dubblas i storlek.
+* **Utseende:** Full av bubblor, även små på ytan.
+* **Doft:** Mild, syrlig och lite fruktig (ej som vinäger).
+* **Flyt-test:** En sked surdeg ska flyta i ett glas vatten.
+
+### 3. Förvaring
+* **I bänk:** Mata var 24:e timme om du bakar dagligen.
+* **I kyl:** Om du bakar sällan. Mata den, låt stå framme 1-2h tills den börjar bubbla, ställ sedan i kyl. Håller ca 1 vecka innan den behöver matas igen.
+
+### 4. Inför bakning
+Ta ut grunden från kylen 12h innan. Mata upp den i den mängd receptet kräver + lite extra för att spara. Den är oftast som bäst 4–8 timmar efter matning.
+"""
+
+
+# The language changes the display only. All calculations use the original recipe.
+language = st.sidebar.selectbox("Language / Språk", ("English", "Svenska"), key="language")
+english = language == "English"
+
+
+def label(en, sv):
+    return en if english else sv
+
+
+def display_number(value, decimals):
+    number = f"{value:.{decimals}f}"
+    return number if english else number.replace(".", ",")
+
+
+def recipe_name(key):
+    return ENGLISH_RECIPES[key]["name"] if english else key
+
+
+st.sidebar.header(label("Production planner", "Produktionskalkylator"))
+selected_name = st.sidebar.selectbox(
+    label("Choose a recipe", "Välj recept"), list(recipes), format_func=recipe_name, key="recipe"
+)
+recipe = prepare_recipe(selected_name, recipes[selected_name])
+recipe_text = ENGLISH_RECIPES[selected_name] if english else recipe
+
+units = st.sidebar.number_input(label("Number of pieces", "Antal enheter"), min_value=1, value=24, key="units")
+target_weight = st.sidebar.number_input(
+    label("Weight per piece before baking (g)", "Vikt per styck före gräddning (g)"),
+    min_value=1, value=recipe["default_weight"], key=f"weight_{selected_name}",
+)
 
 st.sidebar.divider()
+st.sidebar.header(label("Costs and sales (SEK)", "Ekonomi (SEK)"))
+flour_price_sek = st.sidebar.number_input(
+    label("Flour price (SEK/kg)", "Pris mjöl (kr/kg)"), min_value=0.0, value=12.50, key="flour_price"
+)
+selling_price_sek = st.sidebar.number_input(
+    label("Selling price per piece (SEK)", "Försäljningspris (kr/st)"), min_value=0.0, value=45.0, key="selling_price"
+)
+with st.sidebar.expander(label("📖 Sourdough starter guide", "📖 Surdegsguide & skötsel")):
+    st.markdown(label(STARTER_GUIDE_EN, STARTER_GUIDE_SV))
 
-# EKONOMI (ENBART SEK)
-st.sidebar.header("Ekonomi (SEK)")
-flour_price_sek = st.sidebar.number_input("Pris mjöl (kr/kg)", min_value=0.0, value=12.50)
-selling_price_sek = st.sidebar.number_input("Försäljningspris (kr/st)", min_value=0.0, value=45.0)
-
-# UTÖKAD SURDEGSGUIDE
-with st.sidebar.expander("📖 SURDEGSGUIDE & SKÖTSEL"):
-    st.markdown("""
-    ### 1. Matning (Uppfriskning)
-    Använd förhållandet **1:1:1** för dagligt bruk:
-    * 50g Surdegsgrund
-    * 50g Vetemjöl (gärna ekologiskt/stenmalt)
-    * 50g Ljummet vatten (ca 25-28°C)
-    
-    ### 2. Tecken på beredskap
-    * **Volym:** Den ska minst dubblas i storlek.
-    * **Utseende:** Full av bubblor, även små på ytan.
-    * **Doft:** Mild, syrlig och lite fruktig (ej som vinäger).
-    * **Flyt-test:** En sked surdeg ska flyta i ett glas vatten.
-
-    ### 3. Förvaring
-    * **I bänk:** Mata var 24:e timme om du bakar dagligen.
-    * **I kyl:** Om du bakar sällan. Mata den, låt stå framme 1-2h tills den börjar bubbla, ställ sedan i kyl. Håller ca 1 vecka innan den behöver matas igen.
-
-    ### 4. Inför bakning
-    Ta ut grunden från kylen 12h innan. Mata upp den i den mängd receptet kräver + lite extra för att spara. Den är oftast som bäst 4–8 timmar efter matning.
-    """)
-
-# --- BERÄKNINGAR ---
-total_dough_kg = (units * target_weight) / 1000
+total_dough_kg = units * target_weight / 1000
 weights = batch_weights(recipe, total_dough_kg)
 total_flour_kg, total_water_kg = flour_and_water(weights)
 flour_cost_sek = total_flour_kg * flour_price_sek
 revenue_sek = units * selling_price_sek
 
-
-# --- HUVUDDISPLAY ---
-st.html("""
+title = label("Baking Calculator", "Bakkalkylator")
+st.html(f"""
     <div class="martino-header">
-        <h1 id="bakkalkylator">Bakkalkylator</h1>
+        <h1 id="bakkalkylator">{title}</h1>
         <img src="https://chefmartino.se/wp-content/uploads/2020/02/1-LOGGO_CHEFFE_stamp-visp-copy-300x283.png"
              alt="Chef Martino" width="300" height="283">
     </div>
 """)
-st.header(selected_name)
-
+st.header(recipe_name(selected_name))
 col_left, col_right = st.columns([3, 2])
 
 with col_left:
-    tab1, tab2, tab3 = st.tabs(["Produktionsblad", "Process", "Bagar-tips"])
-    
-    with tab1:
-        st.subheader("Ingredienser & Vikt")
-        st.write(f"Batch: {units} st × {target_weight} g före gräddning")
+    sheet, method, tips = st.tabs(label(
+        ["Production sheet", "Method", "Baker’s tips"],
+        ["Produktionsblad", "Process", "Bagar-tips"],
+    ))
+    with sheet:
+        st.subheader(label("Ingredients and weights", "Ingredienser & Vikt"))
+        st.write(label(
+            f"Batch: {units} × {target_weight} g before baking",
+            f"Batch: {units} st × {target_weight} g före gräddning",
+        ))
         if recipe["hydration"] is not None:
-            st.write(f"**Hydrering: {recipe['hydration']:.1f}% | Salt: 2,0% av total mjölvikt**")
-            st.caption("Mjöl och vatten i surdeg/poolish ingår. Fördegen antas vara 50/50 mjöl och vatten och utan salt.")
+            hydration = display_number(recipe["hydration"], 1)
+            salt = display_number(100 * weights["Salt"] / total_flour_kg, 1)
+            st.write(label(
+                f"**Hydration: {hydration}% | Salt: {salt}% of total flour weight**",
+                f"**Hydrering: {hydration} % | Salt: {salt} % av total mjölvikt**",
+            ))
+            st.caption(label(
+                "Flour and water in the starter or poolish are included. The preferment is assumed to contain equal weights of flour and water, with no added salt.",
+                "Mjöl och vatten i surdeg/poolish ingår. Fördegen antas vara 50/50 mjöl och vatten och utan salt.",
+            ))
         else:
-            st.caption("Vikten inkluderar fyllning, men inte äggstrykning och pärlsocker. Ingen hydrering anges för mjölk- och smördegen.")
+            st.caption(label(
+                "The weight includes the filling. Egg wash and pearl sugar are extra. Hydration is omitted for this milk and butter dough.",
+                "Vikten inkluderar fyllning, men inte äggstrykning och pärlsocker. Ingen hydrering anges för mjölk- och smördegen.",
+            ))
         if selected_name == "Monde Multi Grain":
-            st.caption("Vatten som fröna tar upp vid blötläggning ingår inte. Verklig degvikt efter blötläggning kan därför bli högre.")
-        st.caption("Bagarprocent i högra kolumnen: allt mjöl, även mjölet i fördegen, är tillsammans 100 %. Varje rad visar den mängd du väger upp. Topping och extra olja ingår inte.")
+            st.caption(label(
+                "Drained seeds retain some of their soaking water. This can increase the actual dough weight.",
+                "Vatten som fröna tar upp vid blötläggning ingår inte. Verklig degvikt efter blötläggning kan därför bli högre.",
+            ))
+        st.caption(label(
+            "The right-hand column shows baker’s percentages. All the flour, including the flour in the preferment, counts as 100%. Each row shows what to weigh out. Toppings and extra oil are separate.",
+            "Bagarprocent i högra kolumnen: allt mjöl, även mjölet i fördegen, är tillsammans 100 %. Varje rad visar den mängd du väger upp. Topping och extra olja ingår inte.",
+        ))
         st.markdown("---")
-        
-        for ing, ing_weight in weights.items():
-            unit = "kg" if ing_weight >= 1 else "g"
-            val = ing_weight if unit == "kg" else ing_weight * 1000
-            
-            r1, r2, r3 = st.columns([3, 2, 1])
-            r1.write(ing)
-            r2.write(f"**{val:.2f} {unit}**")
-            baker_percent = 100 * ing_weight / total_flour_kg
+        for ingredient, weight_kg in weights.items():
+            unit = "kg" if weight_kg >= 1 else "g"
+            amount = weight_kg if unit == "kg" else weight_kg * 1000
+            name_col, weight_col, percent_col = st.columns([3, 2, 1])
+            name_col.write(ENGLISH_INGREDIENTS[ingredient] if english else ingredient)
+            weight_col.write(f"**{display_number(amount, 2)} {unit}**")
+            baker_percent = 100 * weight_kg / total_flour_kg
             decimals = 2 if 0 < baker_percent < 0.1 else 1
-            percent_text = f"{baker_percent:.{decimals}f}".replace(".", ",")
-            r3.write(f"{percent_text} %")
-        
+            percent_col.write(display_number(baker_percent, decimals) + label("%", " %"))
         st.markdown("---")
-        st.metric("Total Batchvikt", f"{sum(weights.values()):.3f} kg")
-        st.caption("Små avvikelser kan uppstå när de enskilda visade vikterna avrundas.")
-
-    with tab2:
-        st.subheader("Steg-för-steg Instruktioner")
-        st.write(recipe["instructions"])
-    with tab3:
-        st.subheader("Professionella Tips")
-        st.write(recipe["pro_tips"])
+        st.metric(label("Total batch weight", "Total batchvikt"), f"{display_number(sum(weights.values()), 3)} kg")
+        st.caption(label(
+            "Individual ingredient weights are rounded for display.",
+            "Små avvikelser kan uppstå när de enskilda visade vikterna avrundas.",
+        ))
+    with method:
+        st.subheader(label("Step-by-step method", "Steg-för-steg Instruktioner"))
+        st.write(recipe_text["instructions"])
+    with tips:
+        st.subheader(label("Baker’s tips", "Professionella Tips"))
+        st.write(recipe_text["pro_tips"])
 
 with col_right:
-    st.subheader("Ekonomi")
-    st.metric("Mjölkostnad (SEK)", f"{flour_cost_sek:,.2f} kr")
-    
+    st.subheader(label("Costs and sales", "Ekonomi"))
+    currency = label("SEK", "kr")
+    st.metric(label("Flour cost (SEK)", "Mjölkostnad (SEK)"), f"{display_number(flour_cost_sek, 2)} {currency}")
     st.divider()
-    st.caption("Endast mjölet, inklusive mjöl i fördegen, är prissatt. Övriga råvaror, arbete och omkostnader saknas; vinst beräknas därför inte.")
-    st.write(f"**Total Intäkt:** {revenue_sek:,.2f} kr")
-    
+    st.caption(label(
+        "Flour cost includes the flour in the preferment. Other ingredients, labour and overheads are excluded, so no profit estimate is shown.",
+        "Endast mjölet, inklusive mjöl i fördegen, är prissatt. Övriga råvaror, arbete och omkostnader saknas; vinst beräknas därför inte.",
+    ))
+    st.write(f"**{label('Total revenue', 'Total intäkt')}:** {display_number(revenue_sek, 2)} {currency}")
     st.divider()
-    st.info(f"Ugn: {recipe['bake_temp']} | Tid: {recipe['bake_time']}")
-    st.info(f"Finish: {recipe['finish']}")
+    st.info(f"{label('Oven', 'Ugn')}: {recipe['bake_temp']} | {label('Baking time', 'Tid')}: {recipe['bake_time']}")
+    st.info(f"{label('Finish', 'Finish')}: {recipe_text['finish']}")
 
-st.caption("Brödometer | 2026")
+st.caption(label("Chef Martino Baking Calculator | 2026", "Brödometer | 2026"))
