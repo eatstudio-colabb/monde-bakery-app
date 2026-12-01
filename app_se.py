@@ -5,11 +5,31 @@ st.set_page_config(page_title="Brödometer", layout="wide")
 # --- ANPASSAD CSS ---
 st.markdown("""
     <style>
-    /* Huvudrubrik */
-    h1 { 
-        font-weight: 400 !important; 
-        color: #FF4B4B !important;
-        letter-spacing: -0.5px; 
+    @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap&text=Bakkalkylator");
+
+    .martino-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        container-type: inline-size;
+    }
+
+    .martino-header h1 {
+        margin: 0;
+        padding: 0;
+        color: #C5A46D;
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(1.5rem, 6cqi, 2.75rem);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .martino-header img {
+        flex: 0 0 auto;
+        width: clamp(2.5rem, 11cqi, 4.5rem);
+        height: auto;
     }
     
     /* Recepttext (tunnare stil) */
@@ -256,7 +276,13 @@ revenue_sek = units * selling_price_sek
 
 
 # --- HUVUDDISPLAY ---
-st.title("Chef Martino Bakkalkylator")
+st.html("""
+    <div class="martino-header">
+        <h1 id="bakkalkylator">Bakkalkylator</h1>
+        <img src="https://chefmartino.se/wp-content/uploads/2020/02/1-LOGGO_CHEFFE_stamp-visp-copy-300x283.png"
+             alt="Chef Martino" width="300" height="283">
+    </div>
+""")
 st.header(selected_name)
 
 col_left, col_right = st.columns([3, 2])
